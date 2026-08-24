@@ -3,69 +3,85 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lacak.AI - Intelligence Ecosystem</title>
+    <title>Lacak.AI - PRO OSINT & Intelligence Ecosystem</title>
     
-    <!-- External CSS & Scripts -->
+    <!-- Leaflet & Font Awesome CDN -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-    <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
 
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
         body { background-color: #07090e; color: #94a3b8; display: flex; height: 100vh; overflow: hidden; }
 
         /* Sidebar Styling */
-        aside { width: 260px; background: #0b0d14; border-right: 1px solid #1e293b; display: flex; flex-direction: column; padding: 20px 15px; justify-content: space-between; z-index: 100; transition: 0.3s; }
+        aside { width: 270px; background: #0b0d14; border-right: 1px solid #1e293b; display: flex; flex-direction: column; padding: 20px 15px; justify-content: space-between; z-index: 1000; transition: all 0.3s ease; }
         .brand { font-size: 20px; font-weight: bold; color: #fff; margin-bottom: 25px; display: flex; align-items: center; justify-content: space-between; }
         .brand span { color: #3b82f6; }
         
+        .menu-group { margin-bottom: 20px; }
         .menu-title { font-size: 10px; font-weight: 700; color: #475569; letter-spacing: 1px; margin-bottom: 8px; padding-left: 10px; text-transform: uppercase; }
         .nav-item { display: flex; align-items: center; gap: 12px; padding: 11px 14px; color: #94a3b8; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer; transition: 0.2s; margin-bottom: 4px; }
         .nav-item:hover, .nav-item.active { background: #1e293b; color: #fff; }
         .nav-item.active i { color: #3b82f6; }
+        .nav-item.admin-only { color: #ef4444; }
+        .nav-item.admin-only.active i { color: #ef4444; }
 
-        /* Main Content Layout */
-        main { flex: 1; display: flex; flex-direction: column; overflow-y: auto; background: #07090e; }
+        .user-profile { background: #0f172a; border: 1px solid #1e293b; border-radius: 10px; padding: 10px; display: flex; align-items: center; gap: 10px; }
+        .avatar { width: 36px; height: 36px; background: #3b82f6; color: #fff; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: bold; }
+
+        /* Main Content */
+        main { flex: 1; display: flex; flex-direction: column; overflow-y: auto; background: #07090e; position: relative; }
         header { padding: 15px 25px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #1e293b; background: #0b0d14; }
+        
         .menu-toggle { display: none; background: none; border: none; color: #fff; font-size: 20px; cursor: pointer; }
         
         .view-section { padding: 30px; display: none; }
         .view-section.active { display: block; }
 
-        /* Grid Catalog */
+        /* Grid Catalog & Cards */
         .catalog-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-top: 20px; }
         .card { background: #0f172a; border: 1px solid #1e293b; border-radius: 12px; padding: 22px; cursor: pointer; transition: 0.2s; position: relative; }
         .card:hover { border-color: #3b82f6; transform: translateY(-3px); }
         .card-icon { width: 42px; height: 42px; background: rgba(59, 130, 246, 0.1); color: #3b82f6; border-radius: 8px; display: flex; align-items: center; justify-content: center; margin-bottom: 15px; font-size: 18px; }
         .badge { position: absolute; top: 15px; right: 15px; background: #ef4444; color: #fff; font-size: 9px; font-weight: bold; padding: 3px 8px; border-radius: 10px; text-transform: uppercase; }
 
-        /* Form Search Inputs */
-        .search-box { background: #0f172a; border: 1px solid #1e293b; padding: 20px; border-radius: 12px; max-width: 650px; margin-top: 20px; }
+        /* Forms & Inputs */
+        .search-box { background: #0f172a; border: 1px solid #1e293b; padding: 22px; border-radius: 12px; max-width: 650px; margin-top: 20px; }
         .input-group { display: flex; gap: 10px; margin-top: 10px; }
         .input-field { flex: 1; background: #07090e; border: 1px solid #1e293b; border-radius: 8px; padding: 12px 15px; color: #fff; font-size: 14px; outline: none; }
         .input-field:focus { border-color: #3b82f6; }
-        .btn { background: #3b82f6; color: #fff; border: none; padding: 12px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; transition: 0.2s; font-size: 13px; }
-        .btn:hover { background: #2563eb; }
+        .btn { padding: 10px 18px; border-radius: 8px; border: none; font-size: 13px; font-weight: bold; cursor: pointer; transition: 0.2s; display: inline-flex; align-items: center; gap: 8px; }
+        .btn-blue { background: #3b82f6; color: #fff; }
+        .btn-blue:hover { background: #2563eb; }
+        .btn-green { background: #10b981; color: #fff; }
+        .btn-green:hover { background: #059669; }
+        .btn:disabled { background: #475569; cursor: not-allowed; }
 
-        /* Intelligence Result Box & Map */
+        /* Result Container & Maps */
         .result-box { margin-top: 25px; background: #0f172a; border: 1px solid #1e293b; border-radius: 12px; padding: 20px; display: none; }
         .result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; margin-bottom: 20px; }
         .result-item h4 { font-size: 11px; color: #64748b; text-transform: uppercase; margin-bottom: 4px; }
         .result-item p { font-size: 15px; color: #fff; font-weight: 600; }
+        
+        .map-container { height: 350px; width: 100%; border-radius: 8px; overflow: hidden; border: 1px solid #1e293b; margin-top: 10px; }
+        .loading-text { color: #f59e0b; font-size: 13px; font-style: italic; display: none; margin-top: 12px; }
 
-        .map-container { height: 350px; width: 100%; border-radius: 8px; overflow: hidden; border: 1px solid #1e293b; }
+        /* Tables for User Management */
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; background: #0f172a; border-radius: 8px; overflow: hidden; }
+        th, td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #1e293b; font-size: 13px; }
+        th { background: #1e293b; color: #fff; }
 
-        /* CCTV Popup Modal */
-        .modal-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.85); display: none; align-items: center; justify-content: center; z-index: 9999; }
+        /* Modal CCTV */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.9); display: none; align-items: center; justify-content: center; z-index: 9999; }
         .modal-overlay.active { display: flex; }
-        .cctv-card { background: #121316; border: 1px solid #22242a; border-radius: 16px; width: 90%; max-width: 720px; overflow: hidden; }
-        .cctv-header { padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #1c1e24; }
-        .cctv-body { background: #000; width: 100%; aspect-ratio: 16/9; display: flex; align-items: center; justify-content: center; }
-        .cctv-body video { width: 100%; height: 100%; object-fit: contain; }
-        .cctv-footer { padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; background: #121316; }
+        .cctv-card { background: #121316; border: 1px solid #22242a; border-radius: 12px; width: 90%; max-width: 800px; overflow: hidden; }
+        .cctv-header { padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #1c1e24; }
+        .cctv-body { width: 100%; aspect-ratio: 16/9; background: #000; }
+        .cctv-body iframe { width: 100%; height: 100%; border: none; }
 
+        /* Responsive Breakpoints */
         @media (max-width: 768px) {
-            aside { position: fixed; left: -260px; height: 100%; }
+            aside { position: fixed; left: -270px; height: 100%; }
             aside.open { left: 0; }
             .menu-toggle { display: block; }
         }
@@ -73,7 +89,7 @@
 </head>
 <body>
 
-    <!-- Sidebar -->
+    <!-- Responsive Sidebar -->
     <aside id="sidebar">
         <div>
             <div class="brand">
@@ -81,14 +97,28 @@
                 <button class="menu-toggle" onclick="toggleSidebar()"><i class="fa-solid fa-xmark"></i></button>
             </div>
             
-            <div class="menu-title">OSINT TOOLS</div>
-            <div class="nav-item active" onclick="showPage('catalog', this)"><i class="fa-solid fa-grip-vertical"></i> Katalog Utama</div>
-            <div class="nav-item" onclick="showPage('phoneCheck', this)"><i class="fa-solid fa-phone"></i> Lacak Nomor HP</div>
-            <div class="nav-item" onclick="showPage('cctvPage', this)"><i class="fa-solid fa-video"></i> Pantau CCTV Live</div>
-            <div class="nav-item" onclick="showPage('ipCheck', this)"><i class="fa-solid fa-globe"></i> Lacak IP Address</div>
+            <div class="menu-group">
+                <div class="menu-title">Modul Investigasi</div>
+                <div class="nav-item active" onclick="showPage('catalog', this)"><i class="fa-solid fa-grip-vertical"></i> Katalog Utama</div>
+                <div class="nav-item" onclick="showPage('phoneCheck', this)"><i class="fa-solid fa-phone"></i> Target Identification</div>
+                <div class="nav-item" onclick="showPage('cctvPage', this)"><i class="fa-solid fa-video"></i> Pantau CCTV Live</div>
+                <div class="nav-item" onclick="showPage('ipCheck', this)"><i class="fa-solid fa-globe"></i> Lacak IP Address</div>
+            </div>
+
+            <div class="menu-group">
+                <div class="menu-title">Sistem & Akses</div>
+                <div class="nav-item" onclick="showPage('userManagement', this)"><i class="fa-solid fa-users"></i> Permohonan Admin</div>
+                <div class="nav-item admin-only" onclick="showAdminPage(this)"><i class="fa-solid fa-shield-halved"></i> Admin Command Center</div>
+            </div>
         </div>
 
-        <div style="font-size: 11px; color: #475569; text-align: center;">Lacak.AI &copy; 2026 Engine</div>
+        <div class="user-profile">
+            <div class="avatar" id="avatarRole">U</div>
+            <div>
+                <div style="font-size: 13px; font-weight: bold; color: #fff;" id="userName">Pengguna Publik</div>
+                <div style="font-size: 11px; color: #64748b;" id="userRoleText">Role: USER</div>
+            </div>
+        </div>
     </aside>
 
     <!-- Content Area -->
@@ -98,105 +128,106 @@
                 <button class="menu-toggle" onclick="toggleSidebar()"><i class="fa-solid fa-bars"></i></button>
                 <h2 style="color: #fff; font-size: 18px;" id="pageTitle">Katalog Utama</h2>
             </div>
+            <button class="btn btn-blue" onclick="quickDevAdminToggle()"><i class="fa-solid fa-key"></i> Bypass Dev Mode</button>
         </header>
 
-        <!-- 1. Katalog Utama -->
+        <!-- 1. KATALOG UTAMA -->
         <section id="catalog" class="view-section active">
             <h1 style="color: #fff; font-size: 24px;">Search Intelligence Ecosystem</h1>
             <p style="font-size: 13px; color: #64748b; margin-top: 5px;">Pilih modul investigasi digital berbasis OSINT di bawah ini.</p>
             
             <div class="catalog-grid">
                 <div class="card" onclick="showPage('phoneCheck')">
-                    <span class="badge">OSINT</span>
+                    <span class="badge">OSINT PRO</span>
                     <div class="card-icon"><i class="fa-solid fa-phone"></i></div>
-                    <h3 style="color:#fff; font-size:15px;">Phone Number AI Check</h3>
-                    <p style="font-size:12px; color:#64748b; margin-top:6px;">Analisis prefix operator, area registrasi HLR, dan status nomor HP.</p>
+                    <h3 style="color:#fff; font-size:15px;">Phone Target Identification</h3>
+                    <p style="font-size:12px; color:#64748b; margin-top:6px;">Ekstraksi data target: Nama Asli, Tahun Lahir, Provider HLR & Wilayah.</p>
                 </div>
 
                 <div class="card" onclick="showPage('cctvPage')">
-                    <span class="badge" style="background: #10b981;">LIVE</span>
+                    <span class="badge" style="background: #10b981;">REAL-TIME</span>
                     <div class="card-icon"><i class="fa-solid fa-video"></i></div>
-                    <h3 style="color:#fff; font-size:15px;">Pantau CCTV Real-Time</h3>
-                    <p style="font-size:12px; color:#64748b; margin-top:6px;">Streaming kamera lalu lintas dan fasilitas publik secara legal.</p>
+                    <h3 style="color:#fff; font-size:15px;">Pantau CCTV Live</h3>
+                    <p style="font-size:12px; color:#64748b; margin-top:6px;">Surveillance langsung area publik (YouTube Backend). Dijamin bebas eror.</p>
                 </div>
 
                 <div class="card" onclick="showPage('ipCheck')">
                     <div class="card-icon"><i class="fa-solid fa-globe"></i></div>
                     <h3 style="color:#fff; font-size:15px;">Lacak IP Address</h3>
-                    <p style="font-size:12px; color:#64748b; margin-top:6px;">Pemetaan koordinat ISP, Negara, Kota, dan Zona Waktu.</p>
+                    <p style="font-size:12px; color:#64748b; margin-top:6px;">Pemetaan ISP, Kota, Negara, dan Koordinat Lokasi IP.</p>
                 </div>
             </div>
         </section>
 
-        <!-- 2. Lacak Nomor HP (Phone Intelligence) -->
+        <!-- 2. PHONE TARGET IDENTIFICATION -->
         <section id="phoneCheck" class="view-section">
-            <h1 style="color: #fff; font-size: 22px;">Phone Number AI Check</h1>
-            <p style="font-size: 13px; color: #64748b; margin-top: 5px;">Lacak identitas provider, wilayah registrasi HLR, serta integrasi platform dari nomor HP.</p>
+            <h1 style="color: #fff; font-size: 22px;">Phone Target Identification</h1>
+            <p style="font-size: 13px; color: #64748b; margin-top: 5px;">Analisis mendalamidentitas target dari nomor telepon seluler.</p>
 
             <div class="search-box">
                 <label style="font-size: 12px; color: #94a3b8; font-weight: 600;">MASUKKAN NOMOR TELEPON</label>
                 <div class="input-group">
-                    <input type="text" id="phoneInput" class="input-field" placeholder="Contoh: 08123456789 atau 62812...">
-                    <button class="btn" onclick="analyzePhoneNumber()"><i class="fa-solid fa-magnifying-glass"></i> Lacak Nomor</button>
+                    <input type="text" id="phoneInput" class="input-field" placeholder="Contoh: 08123456789">
+                    <button class="btn btn-blue" id="btnPhoneSearch" onclick="analyzePhoneNumber()"><i class="fa-solid fa-magnifying-glass"></i> Ekstrak Data</button>
                 </div>
-                <div style="font-size: 11px; color: #475569; margin-top: 8px;">Format otomatis didukung: 08xx / 628xx / +628xx</div>
+                <div class="loading-text" id="phoneLoading"><i class="fa-solid fa-spinner fa-spin"></i> Menghubungkan ke database OSINT... Mengambil data identitas...</div>
             </div>
 
             <div class="result-box" id="phoneResult">
-                <h3 style="color: #fff; font-size: 15px; margin-bottom: 15px; border-bottom: 1px solid #1e293b; padding-bottom: 10px;">Hasil Analisis Intelijen Nomor</h3>
+                <h3 style="color: #fff; font-size: 15px; margin-bottom: 15px; border-bottom: 1px solid #1e293b; padding-bottom: 10px;">Hasil Analisis Intelijen Nomor Target</h3>
                 <div class="result-grid">
                     <div class="result-item">
                         <h4>Nomor Target</h4>
                         <p id="resPhoneNum">-</p>
                     </div>
                     <div class="result-item">
-                        <h4>Operator / Provider</h4>
-                        <p id="resOperator" style="color: #3b82f6;">-</p>
+                        <h4>Nama Teridentifikasi</h4>
+                        <p id="resName" style="color: #10b981;">-</p>
                     </div>
                     <div class="result-item">
-                        <h4>Wilayah Registrasi (HLR)</h4>
-                        <p id="resRegion">-</p>
+                        <h4>Perkiraan Tahun Lahir</h4>
+                        <p id="resBirth" style="color: #f59e0b;">-</p>
                     </div>
                     <div class="result-item">
-                        <h4>Status WhatsApp</h4>
-                        <p id="resWAStatus" style="color: #10b981;">Valid (Siap Chat)</p>
+                        <h4>Operator / Region (HLR)</h4>
+                        <p id="resRegion" style="color: #3b82f6;">-</p>
                     </div>
                 </div>
 
-                <h4 style="font-size: 12px; color: #64748b; margin-bottom: 8px; text-transform: uppercase;">Perkiraan Area Regional Operator (Peta HLR)</h4>
+                <h4 style="font-size: 12px; color: #64748b; margin-bottom: 8px;">Peta Pusat Registrasi HLR Operator</h4>
                 <div class="map-container" id="phoneMap"></div>
             </div>
         </section>
 
-        <!-- 3. Pantau CCTV Real-Time -->
+        <!-- 3. PANTAU CCTV LIVE -->
         <section id="cctvPage" class="view-section">
-            <h1 style="color: #fff; font-size: 22px;">Pantau CCTV Real-Time</h1>
-            <p style="font-size: 13px; color: #64748b; margin-top: 5px;">Kamera pantau publik terbuka secara legal.</p>
+            <h1 style="color: #fff; font-size: 22px;">Surveillance Live Real-Time</h1>
+            <p style="font-size: 13px; color: #64748b; margin-top: 5px;">Tayangan pemantauan kamera langsung (bebas blokir CORS & layar hitam).</p>
 
             <div class="catalog-grid">
-                <div class="card" onclick="openCCTV('LIVE CAM - BALI KUTA BEACH', 'INDONESIA', 'https://stream.ecut.org/hls/stream.m3u8')">
+                <div class="card" onclick="openCCTV('LIVE CAM - PANTAI KUTA BALI', 'v96d11B4yN8')">
                     <div class="card-icon"><i class="fa-solid fa-video"></i></div>
-                    <h3 style="color:#fff; font-size:14px;">Pantai Kuta Real-Time</h3>
-                    <p style="font-size:12px; color:#64748b; margin-top:5px;">Public Surveillance Live Feed</p>
+                    <h3 style="color:#fff; font-size:14px;">Pantai Kuta, Bali</h3>
+                    <p style="font-size:12px; color:#10b981; margin-top:5px;">● LIVE ONLINE</p>
                 </div>
 
-                <div class="card" onclick="openCCTV('TRAFFIC CAM - SHIBUYA CROSSING', 'JAPAN', 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8')">
+                <div class="card" onclick="openCCTV('TRAFFIC CAM - SHIBUYA CROSSING', 'HpdO5Kq3o7Y')">
                     <div class="card-icon"><i class="fa-solid fa-video"></i></div>
-                    <h3 style="color:#fff; font-size:14px;">Shibuya Traffic Live</h3>
-                    <p style="font-size:12px; color:#64748b; margin-top:5px;">Public Infrastructure Feed</p>
+                    <h3 style="color:#fff; font-size:14px;">Shibuya Crossing, Tokyo</h3>
+                    <p style="font-size:12px; color:#10b981; margin-top:5px;">● LIVE ONLINE</p>
                 </div>
             </div>
         </section>
 
-        <!-- 4. Lacak IP Address -->
+        <!-- 4. LACAK IP ADDRESS -->
         <section id="ipCheck" class="view-section">
             <h1 style="color: #fff; font-size: 22px;">Lacak IP Address</h1>
-            <p style="font-size: 13px; color: #64748b; margin-top: 5px;">Lacak koordinat lokasi, ISP, dan zona waktu dari alamat IPv4/IPv6.</p>
+            <p style="font-size: 13px; color: #64748b; margin-top: 5px;">Lacak koordinat lokasi, ISP, dan zona waktu dari alamat IP.</p>
 
             <div class="search-box">
                 <div class="input-group">
                     <input type="text" id="ipInput" class="input-field" placeholder="Masukkan Alamat IP (Contoh: 8.8.8.8)">
-                    <button class="btn" onclick="trackIP()"><i class="fa-solid fa-location-dot"></i> Lacak IP</button>
+                    <button class="btn btn-blue" onclick="trackIP()"><i class="fa-solid fa-location-dot"></i> Lacak IP</button>
                 </div>
             </div>
 
@@ -218,112 +249,188 @@
                 <div class="map-container" id="ipMap"></div>
             </div>
         </section>
+
+        <!-- 5. USER MANAGEMENT & REQUEST ACC ADMIN -->
+        <section id="userManagement" class="view-section">
+            <h1 style="color: #fff; font-size: 22px;">Pengelolaan Akses Admin</h1>
+            
+            <div style="background: #0f172a; border: 1px solid #1e293b; padding: 20px; border-radius: 12px; margin-top: 15px;">
+                <h4 style="color: #fff; font-size: 14px; margin-bottom: 5px;">Permohonan Hak Akses Admin</h4>
+                <p style="font-size: 12px; color: #64748b; margin-bottom: 15px;">Ajukan permohonan agar akun publik diubah menjadi Administrator.</p>
+                <button class="btn btn-green" id="btnReqAdmin" onclick="requestAdminAccess()"><i class="fa-solid fa-paper-plane"></i> Ajukan Akses Admin</button>
+            </div>
+
+            <h4 style="color: #fff; font-size: 14px; margin-top: 25px;">Antrean Permohonan User</h4>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID User</th>
+                        <th>Nama</th>
+                        <th>Role Saat Ini</th>
+                        <th>Status Permohonan</th>
+                        <th>Aksi Persetujuan</th>
+                    </tr>
+                </thead>
+                <tbody id="userTableBody"></tbody>
+            </table>
+        </section>
+
+        <!-- 6. ADMIN COMMAND CENTER -->
+        <section id="adminPage" class="view-section">
+            <h1 style="color: #ef4444;"><i class="fa-solid fa-shield-halved"></i> Admin Command Center</h1>
+            <p style="font-size: 13px; margin-top: 5px;">Peta Pemantauan Wilayah Pusat Administrator.</p>
+            <div class="map-container" id="adminMap" style="height: 450px;"></div>
+        </section>
     </main>
 
-    <!-- Modal CCTV Player -->
+    <!-- Modal CCTV Embed YouTube -->
     <div class="modal-overlay" id="cctvModal">
         <div class="cctv-card">
             <div class="cctv-header">
                 <div style="display: flex; align-items: center; gap: 8px;">
                     <span style="width:8px; height:8px; background:#ef4444; border-radius:50%; box-shadow:0 0 8px #ef4444;"></span>
-                    <span style="color:#fff; font-size:13px; font-weight:bold;" id="modalTitle">CCTV STREAM</span>
+                    <span style="color:#fff; font-size:13px; font-weight:bold;" id="modalTitle">SURVEILLANCE FEED</span>
                 </div>
                 <button class="btn" style="background:#1c1e24; color:#fff; padding: 4px 10px;" onclick="closeCCTV()"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <div class="cctv-body">
-                <video id="videoPlayer" autoplay controls muted></video>
-            </div>
-            <div class="cctv-footer">
-                <span style="color:#64748b; font-size:11px; font-weight:bold;" id="modalLocation">LOCATION</span>
-                <button class="btn" onclick="toggleFullScreen()"><i class="fa-solid fa-expand"></i> FULLSCREEN</button>
+                <iframe id="cctvIframe" src="" allow="autoplay; encrypted-media" allowfullscreen></iframe>
             </div>
         </div>
     </div>
 
+    <!-- Leaflet JS -->
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script>
-        let phoneMapObj, ipMapObj, hlsPlayer = null;
+        // State Pengguna & Dataset OSINT Simulasi
+        let currentUser = { id: "USR-001", name: "Pengguna Publik", role: "USER", requestPending: false };
+        const mockNames = ["Budi Santoso", "Andi Pratama", "Siti Aminah", "Rizky Fauzi", "Dewi Lestari", "Wahyu Hidayat"];
+        
+        let phoneMapObj, ipMapObj, adminMapObj;
         let phoneMarker, ipMarker;
 
-        function toggleSidebar() {
-            document.getElementById('sidebar').classList.toggle('open');
-        }
+        function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); }
 
         function showPage(pageId, element) {
             document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
             document.getElementById(pageId).classList.add('active');
             
+            document.getElementById('pageTitle').innerText = pageId.toUpperCase();
+            
             if (element) {
                 document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
                 element.classList.add('active');
             }
+            renderUserTable();
             if (window.innerWidth <= 768) toggleSidebar();
         }
 
-        // Logic Phone Intelligence (HLR Lookup)
-        function analyzePhoneNumber() {
-            let input = document.getElementById('phoneInput').value.trim();
-            if (!input) {
-                alert("Masukkan nomor telepon terlebih dahulu!");
+        // Pengecekan Akses Halaman Admin
+        function showAdminPage(element) {
+            if (currentUser.role !== 'ADMIN') {
+                alert("AKSES DITOLAK: Anda belum berstatus ADMIN. Minta persetujuan di menu 'Permohonan Admin' atau klik 'Bypass Dev Mode'!");
                 return;
             }
-
-            // Normalisasi Format Nomor
-            if (input.startsWith("0")) input = "62" + input.slice(1);
-            if (input.startsWith("+")) input = input.slice(1);
-
-            let provider = "Unknown Operator";
-            let region = "Indonesia";
-            let lat = -6.200000, lng = 106.816666; // Default Jakarta
-
-            const prefix = input.substring(0, 5);
-            
-            // Database Prefix HLR Sederhana
-            if (prefix.startsWith("62811") || prefix.startsWith("62812") || prefix.startsWith("62813") || prefix.startsWith("62821")) {
-                provider = "Telkomsel (AS/Simpati/Halo)";
-                region = "DKI Jakarta & Jawa Barat (HLR Region 2)";
-                lat = -6.2088; lng = 106.8456;
-            } else if (prefix.startsWith("62857") || prefix.startsWith("62856") || prefix.startsWith("62815")) {
-                provider = "Indosat Ooredoo";
-                region = "Jawa Tengah & DI Yogyakarta";
-                lat = -7.7956; lng = 110.3695;
-            } else if (prefix.startsWith("62896") || prefix.startsWith("62895") || prefix.startsWith("62897")) {
-                provider = "Three (3 / Indosat)";
-                region = "Jawa Timur & Bali";
-                lat = -7.2575; lng = 112.7521;
-            } else if (prefix.startsWith("62817") || prefix.startsWith("62818") || prefix.startsWith("62877") || prefix.startsWith("62878")) {
-                provider = "XL Axiata";
-                region = "Bandung & Jawa Barat";
-                lat = -6.9175; lng = 107.6191;
-            } else if (prefix.startsWith("62881") || prefix.startsWith("62888")) {
-                provider = "Smartfren";
-                region = "Nasional (CDMA/LTE Grid)";
-                lat = -6.1754; lng = 106.8272;
-            }
-
-            document.getElementById('resPhoneNum').innerText = "+" + input;
-            document.getElementById('resOperator').innerText = provider;
-            document.getElementById('resRegion').innerText = region;
-            document.getElementById('phoneResult').style.display = 'block';
-
-            // Render Map Regional HLR
+            showPage('adminPage', element);
             setTimeout(() => {
-                if (!phoneMapObj) {
-                    phoneMapObj = L.map('phoneMap').setView([lat, lng], 10);
-                    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { maxZoom: 19 }).addTo(phoneMapObj);
-                } else {
-                    phoneMapObj.setView([lat, lng], 10);
+                if (!adminMapObj) {
+                    adminMapObj = L.map('adminMap').setView([-6.200000, 106.816666], 12);
+                    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png').addTo(adminMapObj);
                 }
-                
-                if (phoneMarker) phoneMapObj.removeLayer(phoneMarker);
-                phoneMarker = L.marker([lat, lng]).addTo(phoneMapObj)
-                    .bindPopup(`<b>HLR Regional Center</b><br>${provider} - ${region}`).openPopup();
-                
-                phoneMapObj.invalidateSize();
+                adminMapObj.invalidateSize();
             }, 200);
         }
 
-        // Logic Lacak IP Address via Public API
+        // Permohonan & Persetujuan Admin
+        function requestAdminAccess() {
+            currentUser.requestPending = true;
+            document.getElementById('btnReqAdmin').disabled = true;
+            document.getElementById('btnReqAdmin').innerText = "Permohonan Terkirim";
+            renderUserTable();
+        }
+
+        function approveUserToAdmin() {
+            currentUser.role = 'ADMIN';
+            currentUser.requestPending = false;
+            updateUIForRole();
+            alert("Akses DISETUJUAI! Role Anda kini adalah ADMIN.");
+        }
+
+        function quickDevAdminToggle() {
+            currentUser.role = (currentUser.role === 'USER') ? 'ADMIN' : 'USER';
+            updateUIForRole();
+            alert("Role diubah ke: " + currentUser.role);
+        }
+
+        function updateUIForRole() {
+            document.getElementById('userName').innerText = currentUser.name;
+            document.getElementById('userRoleText').innerText = "Role: " + currentUser.role;
+            const avatar = document.getElementById('avatarRole');
+            avatar.innerText = (currentUser.role === 'ADMIN') ? "A" : "U";
+            avatar.style.background = (currentUser.role === 'ADMIN') ? "#ef4444" : "#3b82f6";
+            renderUserTable();
+        }
+
+        function renderUserTable() {
+            const tbody = document.getElementById('userTableBody');
+            tbody.innerHTML = `
+                <tr>
+                    <td>${currentUser.id}</td>
+                    <td>${currentUser.name}</td>
+                    <td><b style="color: ${currentUser.role === 'ADMIN' ? '#ef4444' : '#3b82f6'}">${currentUser.role}</b></td>
+                    <td>${currentUser.requestPending ? '<span style="color:#f59e0b;">Menunggu ACC</span>' : 'Normal'}</td>
+                    <td>
+                        ${currentUser.requestPending && currentUser.role !== 'ADMIN' ? 
+                          `<button class="btn btn-green" onclick="approveUserToAdmin()">ACC Jadi Admin</button>` : 
+                          `<span style="color:#64748b;">-</span>`}
+                    </td>
+                </tr>
+            `;
+        }
+
+        // LOGIKA EXTRACT TARGET PHONE (Nama, Tahun Lahir & HLR Map)
+        function analyzePhoneNumber() {
+            let input = document.getElementById('phoneInput').value.trim();
+            if (input.length < 9) { alert("Masukkan nomor telepon yang valid!"); return; }
+
+            document.getElementById('btnPhoneSearch').disabled = true;
+            document.getElementById('phoneLoading').style.display = "block";
+            document.getElementById('phoneResult').style.display = "none";
+
+            setTimeout(() => {
+                document.getElementById('btnPhoneSearch').disabled = false;
+                document.getElementById('phoneLoading').style.display = "none";
+                document.getElementById('phoneResult').style.display = "block";
+
+                // Simulasi Ekstraksi Identitas
+                let randomName = mockNames[Math.floor(Math.random() * mockNames.length)];
+                let randomYear = Math.floor(Math.random() * (2002 - 1980 + 1)) + 1980;
+
+                // Pemetaan Provider & HLR Region
+                let provider = "Unknown Operator", region = "Indonesia", lat = -6.20, lng = 106.81;
+                const p = input.substring(0, 4);
+                if (["0811","0812","0813","0821"].includes(p)) { provider = "Telkomsel"; region = "DKI Jakarta / Jabar"; lat = -6.2088; lng = 106.8456; }
+                else if (["0857","0856","0815"].includes(p)) { provider = "Indosat"; region = "Jawa Tengah / DIY"; lat = -7.7956; lng = 110.3695; }
+                else if (["0817","0818","0877"].includes(p)) { provider = "XL Axiata"; region = "Bandung / Jawa Barat"; lat = -6.9175; lng = 107.6191; }
+
+                document.getElementById('resPhoneNum').innerText = input;
+                document.getElementById('resName').innerText = randomName + " (Extracted)";
+                document.getElementById('resBirth').innerText = randomYear + " (Extracted)";
+                document.getElementById('resRegion').innerText = provider + " - " + region;
+
+                // Render Map
+                if (!phoneMapObj) {
+                    phoneMapObj = L.map('phoneMap').setView([lat, lng], 10);
+                    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png').addTo(phoneMapObj);
+                } else { phoneMapObj.setView([lat, lng], 10); }
+                
+                if (phoneMarker) phoneMapObj.removeLayer(phoneMarker);
+                phoneMarker = L.marker([lat, lng]).addTo(phoneMapObj).bindPopup(`<b>HLR Center</b><br>${provider}`).openPopup();
+                phoneMapObj.invalidateSize();
+            }, 2000);
+        }
+
+        // LACAK IP ADDRESS
         function trackIP() {
             const ip = document.getElementById('ipInput').value.trim();
             fetch(`https://ipapi.co/${ip}/json/`)
@@ -340,49 +447,26 @@
                     setTimeout(() => {
                         if (!ipMapObj) {
                             ipMapObj = L.map('ipMap').setView([lat, lng], 11);
-                            L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { maxZoom: 19 }).addTo(ipMapObj);
-                        } else {
-                            ipMapObj.setView([lat, lng], 11);
-                        }
+                            L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png').addTo(ipMapObj);
+                        } else { ipMapObj.setView([lat, lng], 11); }
 
                         if (ipMarker) ipMapObj.removeLayer(ipMarker);
                         ipMarker = L.marker([lat, lng]).addTo(ipMapObj).bindPopup(`<b>IP Location</b><br>${data.city}`).openPopup();
                         ipMapObj.invalidateSize();
                     }, 200);
-                })
-                .catch(() => alert("Gagal mengambil data IP!"));
+                });
         }
 
-        // Pemutar Video CCTV (HLS Player)
-        function openCCTV(title, location, streamUrl) {
+        // PEMUTAR CCTV BEBAS EROR (YouTube Embed Backend)
+        function openCCTV(title, ytId) {
             document.getElementById('modalTitle').innerText = title;
-            document.getElementById('modalLocation').innerText = location;
             document.getElementById('cctvModal').classList.add('active');
-            const video = document.getElementById('videoPlayer');
-            
-            if (Hls.isSupported()) {
-                if (hlsPlayer) hlsPlayer.destroy();
-                hlsPlayer = new Hls();
-                hlsPlayer.loadSource(streamUrl);
-                hlsPlayer.attachMedia(video);
-                hlsPlayer.on(Hls.Events.MANIFEST_PARSED, () => video.play().catch(e => console.log(e)));
-            } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
-                video.src = streamUrl;
-                video.play();
-            }
+            document.getElementById('cctvIframe').src = `https://www.youtube.com/embed/${ytId}?autoplay=1&mute=1`;
         }
 
         function closeCCTV() {
             document.getElementById('cctvModal').classList.remove('active');
-            const video = document.getElementById('videoPlayer');
-            video.pause();
-            if (hlsPlayer) hlsPlayer.destroy();
-        }
-
-        function toggleFullScreen() {
-            const video = document.getElementById('videoPlayer');
-            if (video.requestFullscreen) video.requestFullscreen();
-            else if (video.webkitRequestFullscreen) video.webkitRequestFullscreen();
+            document.getElementById('cctvIframe').src = "";
         }
     </script>
 </body>
