@@ -3,396 +3,154 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Command Center - CCTV & Real-Time Tracking</title>
+    <title>Sentinel Command Center v2.0</title>
     
-    <!-- CSS Leaflet (Peta) -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    <!-- Font Awesome (Ikon) -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-    <!-- Player CCTV (HLS.js) -->
     <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
 
     <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Consolas', 'Segoe UI', monospace; }
+        body { background-color: #080c14; color: #00ffcc; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+        
+        header { background: #0d1322; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #00ffcc33; }
+        .logo { font-size: 18px; font-weight: bold; color: #00ffcc; display: flex; align-items: center; gap: 10px; letter-spacing: 1px; }
+        
+        .dashboard-container { display: grid; grid-template-columns: 1fr 400px; flex: 1; gap: 10px; padding: 10px; height: calc(100vh - 55px); }
+        .map-section { position: relative; background: #0d1322; border-radius: 8px; overflow: hidden; border: 1px solid #00ffcc33; }
+        #map { width: 100%; height: 100%; }
 
-        body {
-            background-color: #0b0f19;
-            color: #e0e6ed;
-            height: 100vh;
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-        }
+        .sidebar { display: flex; flex-direction: column; gap: 10px; overflow-y: auto; }
+        .panel { background: #0d1322; border-radius: 8px; padding: 15px; border: 1px solid #00ffcc33; }
+        
+        /* Tab Navigasi */
+        .tab-menu { display: flex; gap: 5px; margin-bottom: 15px; border-bottom: 1px solid #00ffcc33; padding-bottom: 8px; }
+        .tab-btn { background: transparent; border: 1px solid #00ffcc55; color: #00ffcc; padding: 6px 10px; font-size: 11px; cursor: pointer; border-radius: 4px; }
+        .tab-btn.active { background: #00ffcc; color: #080c14; font-weight: bold; }
 
-        /* Header / Navbar */
-        header {
-            background: #111827;
-            padding: 15px 25px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 2px solid #1f2937;
-            box-shadow: 0 4px 20px rgba(0, 255, 204, 0.1);
-        }
+        .input-group { margin-bottom: 10px; }
+        .input-group label { display: block; font-size: 11px; margin-bottom: 5px; color: #8899a6; }
+        .input-group input, .input-group select { width: 100%; padding: 8px; background: #080c14; border: 1px solid #00ffcc55; color: #00ffcc; border-radius: 4px; font-size: 12px; }
+        
+        .btn-action { width: 100%; padding: 10px; background: #00ffcc; border: none; color: #080c14; font-weight: bold; cursor: pointer; border-radius: 4px; font-size: 12px; margin-top: 5px; }
+        .btn-action:hover { background: #00cca3; }
 
-        .logo {
-            font-size: 20px;
-            font-weight: bold;
-            color: #00ffcc;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-
-        .status-badge {
-            background: rgba(0, 255, 204, 0.1);
-            color: #00ffcc;
-            padding: 5px 12px;
-            border-radius: 20px;
-            font-size: 12px;
-            border: 1px solid #00ffcc;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .pulse-dot {
-            width: 8px;
-            height: 8px;
-            background-color: #00ffcc;
-            border-radius: 50%;
-            box-shadow: 0 0 8px #00ffcc;
-            animation: pulse 1.5s infinite;
-        }
-
-        /* Layout Main Content */
-        .dashboard-container {
-            display: grid;
-            grid-template-columns: 1fr 380px;
-            flex: 1;
-            gap: 15px;
-            padding: 15px;
-            height: calc(100vh - 65px);
-        }
-
-        /* Area Peta (Kiri) */
-        .map-section {
-            position: relative;
-            background: #111827;
-            border-radius: 12px;
-            overflow: hidden;
-            border: 1px solid #1f2937;
-        }
-
-        #map {
-            width: 100%;
-            height: 100%;
-            z-index: 1;
-        }
-
-        /* Overlay Animasi Radar */
-        .radar-sweep {
-            position: absolute;
-            top: 20px;
-            right: 20px;
-            width: 120px;
-            height: 120px;
-            background: radial-gradient(circle, rgba(0,255,204,0.15) 0%, rgba(0,0,0,0.8) 70%);
-            border: 2px solid #00ffcc;
-            border-radius: 50%;
-            z-index: 2;
-            pointer-events: none;
-            overflow: hidden;
-            box-shadow: 0 0 15px rgba(0,255,204,0.3);
-        }
-
-        .radar-sweep::before {
-            content: '';
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            width: 50%;
-            height: 50%;
-            background: linear-gradient(45deg, rgba(0,255,204,0.6), transparent);
-            transform-origin: 0% 0%;
-            animation: radarSpin 2s linear infinite;
-        }
-
-        /* Sidebar (Kanan) */
-        .sidebar {
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
-            overflow-y: auto;
-        }
-
-        .panel {
-            background: #111827;
-            border-radius: 12px;
-            padding: 15px;
-            border: 1px solid #1f2937;
-        }
-
-        .panel-title {
-            font-size: 14px;
-            font-weight: 600;
-            color: #9ca3af;
-            margin-bottom: 12px;
-            text-transform: uppercase;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        /* Info Tracking */
-        .track-info {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-        }
-
-        .info-box {
-            background: #1f2937;
-            padding: 10px;
-            border-radius: 8px;
-        }
-
-        .info-box label {
-            font-size: 11px;
-            color: #9ca3af;
-            display: block;
-        }
-
-        .info-box span {
-            font-size: 13px;
-            font-weight: bold;
-            color: #00ffcc;
-        }
-
-        /* CCTV Player */
-        .cctv-container {
-            width: 100%;
-            aspect-ratio: 16/9;
-            background: #000;
-            border-radius: 8px;
-            overflow: hidden;
-            position: relative;
-            border: 1px solid #374151;
-        }
-
-        video {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-
-        .btn-track {
-            width: 100%;
-            padding: 12px;
-            background: linear-gradient(135deg, #00ffcc, #0099ff);
-            border: none;
-            border-radius: 8px;
-            color: #0b0f19;
-            font-weight: bold;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 8px;
-            margin-top: 10px;
-        }
-
-        .btn-track:hover {
-            box-shadow: 0 0 15px rgba(0, 255, 204, 0.4);
-            transform: translateY(-1px);
-        }
-
-        /* Custom Marker Animation */
-        .custom-ping {
-            width: 16px;
-            height: 16px;
-            background-color: #00ffcc;
-            border-radius: 50%;
-            box-shadow: 0 0 10px #00ffcc;
-            position: relative;
-        }
-
-        .custom-ping::after {
-            content: '';
-            position: absolute;
-            width: 100%;
-            height: 100%;
-            top: 0;
-            left: 0;
-            border-radius: 50%;
-            border: 2px solid #00ffcc;
-            animation: ping 1.5s cubic-bezier(0, 0, 0.2, 1) infinite;
-        }
-
-        /* Keyframes Animasi */
-        @keyframes pulse {
-            0%, 100% { opacity: 1; transform: scale(1); }
-            50% { opacity: 0.4; transform: scale(0.8); }
-        }
-
-        @keyframes ping {
-            75%, 100% { transform: scale(2.5); opacity: 0; }
-        }
-
-        @keyframes radarSpin {
-            from { transform: rotate(0deg); }
-            to { transform: rotate(360deg); }
-        }
+        .console-log { background: #05080e; border: 1px solid #00ffcc33; padding: 8px; font-size: 10px; height: 80px; overflow-y: auto; color: #00ffcc; margin-top: 10px; border-radius: 4px; }
+        .cctv-box { width: 100%; aspect-ratio: 16/9; background: #000; border-radius: 4px; overflow: hidden; border: 1px solid #00ffcc33; }
+        video { width: 100%; height: 100%; object-fit: cover; }
     </style>
 </head>
 <body>
 
     <header>
-        <div class="logo">
-            <i class="fa-solid fa-satellite-dish"></i> Sentinel Monitoring System
-        </div>
-        <div class="status-badge">
-            <div class="pulse-dot"></div> SYSTEM ONLINE
-        </div>
+        <div class="logo"><i class="fa-solid fa-terminal"></i> SENTINEL COMMAND CENTER v2.0</div>
+        <div style="font-size: 12px;">SYSTEM: <span style="color: #00ffcc;">ONLINE</span></div>
     </header>
 
     <div class="dashboard-container">
-        <!-- Peta Interaktif -->
         <div class="map-section">
             <div id="map"></div>
-            <!-- Overlay Radar Animasi -->
-            <div class="radar-sweep"></div>
         </div>
 
-        <!-- Panel Samping -->
         <div class="sidebar">
-            
-            <!-- Panel Pelacak Lokasi -->
             <div class="panel">
-                <div class="panel-title">
-                    <i class="fa-solid fa-crosshairs" style="color: #00ffcc;"></i> Pelacak Lokasi Real-Time
+                <div class="tab-menu">
+                    <button class="tab-btn active" onclick="switchTab('phoneTab')">LACAK HP</button>
+                    <button class="tab-btn" onclick="switchTab('nikTab')">LACAK NIK</button>
+                    <button class="tab-btn" onclick="switchTab('cctvTab')">CAM SYSTEM</button>
                 </div>
-                <div class="track-info">
-                    <div class="info-box">
-                        <label>LATITUDE</label>
-                        <span id="latDisplay">-</span>
-                    </div>
-                    <div class="info-box">
-                        <label>LONGITUDE</label>
-                        <span id="lngDisplay">-</span>
-                    </div>
-                    <div class="info-box" style="grid-column: span 2;">
-                        <label>AKURASI</label>
-                        <span id="accDisplay">-</span>
-                    </div>
-                </div>
-                <button class="btn-track" onclick="startTracking()">
-                    <i class="fa-solid fa-location-arrow"></i> Aktifkan GPS Saya
-                </button>
-            </div>
 
-            <!-- Panel CCTV Jalan Raya -->
-            <div class="panel">
-                <div class="panel-title">
-                    <i class="fa-solid fa-video" style="color: #0099ff;"></i> Live Feed CCTV Publik
+                <!-- Tab Lacak Nomor -->
+                <div id="phoneTab" class="tab-content">
+                    <div class="input-group">
+                        <label>MASUKKAN NOMOR TELEPON Target</label>
+                        <input type="text" id="phoneInput" placeholder="Contoh: 08123456789">
+                    </div>
+                    <button class="btn-action" onclick="processSearch('Nomor HP')">MULAI TRIANGULASI</button>
                 </div>
-                <div class="cctv-container">
-                    <video id="cctvPlayer" controls autoplay muted></video>
+
+                <!-- Tab Lacak NIK -->
+                <div id="nikTab" class="tab-content" style="display:none;">
+                    <div class="input-group">
+                        <label>MASUKKAN NIK (16 DIGIT)</label>
+                        <input type="text" id="nikInput" placeholder="320101XXXXXXXXXX">
+                    </div>
+                    <button class="btn-action" onclick="processSearch('NIK')">PARSING DATA NIK</button>
+                </div>
+
+                <!-- Tab CCTV -->
+                <div id="cctvTab" class="tab-content" style="display:none;">
+                    <div class="input-group">
+                        <label>PILIH KANAL CCTV</label>
+                        <select id="cctvSelect" onchange="changeCCTV(this.value)">
+                            <option value="https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8">CCTV Publik 01 - Sample</option>
+                            <option value="https://bitdash-a.akamaihd.net/content/sintel/hls/playlist.m3u8">CCTV Publik 02 - Stream B</option>
+                        </select>
+                    </div>
+                    <div class="cctv-box">
+                        <video id="cctvPlayer" controls autoplay muted></video>
+                    </div>
+                </div>
+
+                <!-- Console Output -->
+                <div class="console-log" id="consoleLog">
+                    > System initialized...<br>
+                    > Awaiting user operation...
                 </div>
             </div>
-
         </div>
     </div>
 
-    <!-- JS Leaflet -->
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-
     <script>
-        // 1. Inisialisasi Peta (Mode Dark Tile Layer)
-        const map = L.map('map').setView([-6.200000, 106.816666], 13); // Default Jakarta
+        const map = L.map('map').setView([-6.200000, 106.816666], 11);
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { maxZoom: 19 }).addTo(map);
+        let activeMarker;
 
-        // Tile layer mode malam dari CartoDB Dark Matter
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-            attribution: '&copy; OpenStreetMap &copy; CARTO',
-            maxZoom: 19
-        }).addTo(map);
-
-        let marker, circle;
-
-        // Custom Icon Animasi Berdenyut
-        const pulsingIcon = L.divIcon({
-            className: 'custom-ping',
-            iconSize: [16, 16],
-            iconAnchor: [8, 8]
-        });
-
-        // 2. Fungsi Real-Time Tracking (HTML5 Geolocation)
-        function startTracking() {
-            if (!navigator.geolocation) {
-                alert("Browser Anda tidak mendukung fitur Geolocation.");
-                return;
-            }
-
-            // Gunakan watchPosition untuk pembaruan posisi kontinu
-            navigator.geolocation.watchPosition(
-                (position) => {
-                    const lat = position.coords.latitude;
-                    const lng = position.coords.longitude;
-                    const accuracy = position.coords.accuracy;
-
-                    // Update Tampilan Angka di Sidebar
-                    document.getElementById('latDisplay').innerText = lat.toFixed(6);
-                    document.getElementById('lngDisplay').innerText = lng.toFixed(6);
-                    document.getElementById('accDisplay').innerText = `± ${accuracy.toFixed(1)} meter`;
-
-                    // Update atau buat marker di peta
-                    if (!marker) {
-                        marker = L.marker([lat, lng], { icon: pulsingIcon }).addTo(map);
-                        circle = L.circle([lat, lng], {
-                            radius: accuracy,
-                            color: '#00ffcc',
-                            fillColor: '#00ffcc',
-                            fillOpacity: 0.15,
-                            weight: 1
-                        }).addTo(map);
-                        map.setView([lat, lng], 16);
-                    } else {
-                        marker.setLatLng([lat, lng]);
-                        circle.setLatLng([lat, lng]);
-                        circle.setRadius(accuracy);
-                    }
-                },
-                (err) => {
-                    alert("Gagal mengambil lokasi: " + err.message);
-                },
-                {
-                    enableHighAccuracy: true,
-                    maximumAge: 0,
-                    timeout: 5000
-                }
-            );
+        function log(msg) {
+            const consoleBox = document.getElementById('consoleLog');
+            consoleBox.innerHTML += `<br>> ${msg}`;
+            consoleBox.scrollTop = consoleBox.scrollHeight;
         }
 
-        // 3. Inisialisasi Stream CCTV Publik (HLS .m3u8)
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.style.display = 'none');
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById(tabId).style.display = 'block';
+            event.target.classList.add('active');
+        }
+
+        function processSearch(type) {
+            log(`Initiating ${type} trace protocol...`);
+            setTimeout(() => log("Connecting to BTS signal database..."), 1000);
+            setTimeout(() => {
+                // Generasi koordinat acak sekitar area Jakarta untuk keperluan simulasi tampilan
+                const randomLat = -6.200000 + (Math.random() - 0.5) * 0.1;
+                const randomLng = 106.816666 + (Math.random() - 0.5) * 0.1;
+                
+                if (activeMarker) map.removeLayer(activeMarker);
+                activeMarker = L.marker([randomLat, randomLng]).addTo(map);
+                map.setView([randomLat, randomLng], 14);
+                
+                log(`[SUCCESS] Signal locked at: ${randomLat.toFixed(4)}, ${randomLng.toFixed(4)}`);
+            }, 2500);
+        }
+
+        // HLS Player Setup
         const video = document.getElementById('cctvPlayer');
-        // Sample HLS Stream Publik (Tinggal ganti URL ini dengan URL CCTV ATCS/Tol yang valid)
-        const streamUrl = 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8';
+        let hls = new Hls();
 
-        if (Hls.isSupported()) {
-            const hls = new Hls();
-            hls.loadSource(streamUrl);
-            hls.attachMedia(video);
-        } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
-            video.src = streamUrl;
+        function changeCCTV(url) {
+            if (Hls.isSupported()) {
+                hls.destroy();
+                hls = new Hls();
+                hls.loadSource(url);
+                hls.attachMedia(video);
+            } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+                video.src = url;
+            }
         }
+        changeCCTV(document.getElementById('cctvSelect').value);
     </script>
 </body>
 </html>
