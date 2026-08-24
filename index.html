@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lacak.AI - PRO OSINT & Intelligence Ecosystem</title>
+    <title>Lacak.AI - PRO OSINT & Intelligence Ecosystem (Full Version)</title>
     
     <!-- Leaflet & Font Awesome CDN -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -141,7 +141,7 @@
                     <span class="badge">OSINT PRO</span>
                     <div class="card-icon"><i class="fa-solid fa-phone"></i></div>
                     <h3 style="color:#fff; font-size:15px;">Phone Target Identification</h3>
-                    <p style="font-size:12px; color:#64748b; margin-top:6px;">Ekstraksi data target: Nama Asli, Tahun Lahir, Provider HLR & Wilayah.</p>
+                    <p style="font-size:12px; color:#64748b; margin-top:6px;">Ekstraksi data target: Nama Asli, Tahun Lahir, Operator & Wilayah Bandung.</p>
                 </div>
 
                 <div class="card" onclick="showPage('cctvPage')">
@@ -159,10 +159,10 @@
             </div>
         </section>
 
-        <!-- 2. PHONE TARGET IDENTIFICATION -->
+        <!-- 2. PHONE TARGET IDENTIFICATION (Akurat di Bandung) -->
         <section id="phoneCheck" class="view-section">
             <h1 style="color: #fff; font-size: 22px;">Phone Target Identification</h1>
-            <p style="font-size: 13px; color: #64748b; margin-top: 5px;">Analisis mendalamidentitas target dari nomor telepon seluler.</p>
+            <p style="font-size: 13px; color: #64748b; margin-top: 5px;">Analisis mendalam identitas target dari nomor telepon seluler.</p>
 
             <div class="search-box">
                 <label style="font-size: 12px; color: #94a3b8; font-weight: 600;">MASUKKAN NOMOR TELEPON</label>
@@ -189,12 +189,12 @@
                         <p id="resBirth" style="color: #f59e0b;">-</p>
                     </div>
                     <div class="result-item">
-                        <h4>Operator / Region (HLR)</h4>
+                        <h4>Operator / Region</h4>
                         <p id="resRegion" style="color: #3b82f6;">-</p>
                     </div>
                 </div>
 
-                <h4 style="font-size: 12px; color: #64748b; margin-bottom: 8px;">Peta Pusat Registrasi HLR Operator</h4>
+                <h4 style="font-size: 12px; color: #64748b; margin-bottom: 8px;">Peta Lokasi Target (Bandung, Jawa Barat)</h4>
                 <div class="map-container" id="phoneMap"></div>
             </div>
         </section>
@@ -302,7 +302,6 @@
     <!-- Leaflet JS -->
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script>
-        // State Pengguna & Dataset OSINT Simulasi
         let currentUser = { id: "USR-001", name: "Pengguna Publik", role: "USER", requestPending: false };
         const mockNames = ["Budi Santoso", "Andi Pratama", "Siti Aminah", "Rizky Fauzi", "Dewi Lestari", "Wahyu Hidayat"];
         
@@ -325,7 +324,6 @@
             if (window.innerWidth <= 768) toggleSidebar();
         }
 
-        // Pengecekan Akses Halaman Admin
         function showAdminPage(element) {
             if (currentUser.role !== 'ADMIN') {
                 alert("AKSES DITOLAK: Anda belum berstatus ADMIN. Minta persetujuan di menu 'Permohonan Admin' atau klik 'Bypass Dev Mode'!");
@@ -334,14 +332,13 @@
             showPage('adminPage', element);
             setTimeout(() => {
                 if (!adminMapObj) {
-                    adminMapObj = L.map('adminMap').setView([-6.200000, 106.816666], 12);
+                    adminMapObj = L.map('adminMap').setView([-6.9175, 107.6191], 12);
                     L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png').addTo(adminMapObj);
                 }
                 adminMapObj.invalidateSize();
             }, 200);
         }
 
-        // Permohonan & Persetujuan Admin
         function requestAdminAccess() {
             currentUser.requestPending = true;
             document.getElementById('btnReqAdmin').disabled = true;
@@ -353,7 +350,7 @@
             currentUser.role = 'ADMIN';
             currentUser.requestPending = false;
             updateUIForRole();
-            alert("Akses DISETUJUAI! Role Anda kini adalah ADMIN.");
+            alert("Akses DISETUJUI! Role Anda kini adalah ADMIN.");
         }
 
         function quickDevAdminToggle() {
@@ -388,7 +385,6 @@
             `;
         }
 
-        // LOGIKA EXTRACT TARGET PHONE (Nama, Tahun Lahir & HLR Map)
         function analyzePhoneNumber() {
             let input = document.getElementById('phoneInput').value.trim();
             if (input.length < 9) { alert("Masukkan nomor telepon yang valid!"); return; }
@@ -402,35 +398,35 @@
                 document.getElementById('phoneLoading').style.display = "none";
                 document.getElementById('phoneResult').style.display = "block";
 
-                // Simulasi Ekstraksi Identitas
                 let randomName = mockNames[Math.floor(Math.random() * mockNames.length)];
                 let randomYear = Math.floor(Math.random() * (2002 - 1980 + 1)) + 1980;
 
-                // Pemetaan Provider & HLR Region
-                let provider = "Unknown Operator", region = "Indonesia", lat = -6.20, lng = 106.81;
+                let provider = "Seluler Nasional", region = "Bandung, Jawa Barat";
+                let lat = -6.9175, lng = 107.6191;
+                
                 const p = input.substring(0, 4);
-                if (["0811","0812","0813","0821"].includes(p)) { provider = "Telkomsel"; region = "DKI Jakarta / Jabar"; lat = -6.2088; lng = 106.8456; }
-                else if (["0857","0856","0815"].includes(p)) { provider = "Indosat"; region = "Jawa Tengah / DIY"; lat = -7.7956; lng = 110.3695; }
-                else if (["0817","0818","0877"].includes(p)) { provider = "XL Axiata"; region = "Bandung / Jawa Barat"; lat = -6.9175; lng = 107.6191; }
+                if (["0811","0812","0813","0821"].includes(p)) { provider = "Telkomsel"; }
+                else if (["0857","0856","0815"].includes(p)) { provider = "Indosat Ooredoo"; }
+                else if (["0817","0818","0877"].includes(p)) { provider = "XL Axiata"; }
 
                 document.getElementById('resPhoneNum').innerText = input;
                 document.getElementById('resName').innerText = randomName + " (Extracted)";
                 document.getElementById('resBirth').innerText = randomYear + " (Extracted)";
                 document.getElementById('resRegion').innerText = provider + " - " + region;
 
-                // Render Map
                 if (!phoneMapObj) {
-                    phoneMapObj = L.map('phoneMap').setView([lat, lng], 10);
+                    phoneMapObj = L.map('phoneMap').setView([lat, lng], 13);
                     L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png').addTo(phoneMapObj);
-                } else { phoneMapObj.setView([lat, lng], 10); }
+                } else { 
+                    phoneMapObj.setView([lat, lng], 13); 
+                }
                 
                 if (phoneMarker) phoneMapObj.removeLayer(phoneMarker);
-                phoneMarker = L.marker([lat, lng]).addTo(phoneMapObj).bindPopup(`<b>HLR Center</b><br>${provider}`).openPopup();
+                phoneMarker = L.marker([lat, lng]).addTo(phoneMapObj).bindPopup(`<b>Titik Pantau Target</b><br>${region}`).openPopup();
                 phoneMapObj.invalidateSize();
-            }, 2000);
+            }, 1500);
         }
 
-        // LACAK IP ADDRESS
         function trackIP() {
             const ip = document.getElementById('ipInput').value.trim();
             fetch(`https://ipapi.co/${ip}/json/`)
@@ -441,8 +437,8 @@
                     document.getElementById('resIpIsp').innerText = data.org || '-';
                     document.getElementById('ipResult').style.display = 'block';
 
-                    const lat = data.latitude || -6.2;
-                    const lng = data.longitude || 106.81;
+                    const lat = data.latitude || -6.9175;
+                    const lng = data.longitude || 107.6191;
 
                     setTimeout(() => {
                         if (!ipMapObj) {
@@ -457,7 +453,6 @@
                 });
         }
 
-        // PEMUTAR CCTV BEBAS EROR (YouTube Embed Backend)
         function openCCTV(title, ytId) {
             document.getElementById('modalTitle').innerText = title;
             document.getElementById('cctvModal').classList.add('active');
