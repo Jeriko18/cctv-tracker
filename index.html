@@ -3,154 +3,234 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sentinel Command Center v2.0</title>
+    <title>Lacak.AI - Intelligence Ecosystem</title>
     
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
     <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
 
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Consolas', 'Segoe UI', monospace; }
-        body { background-color: #080c14; color: #00ffcc; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
-        
-        header { background: #0d1322; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #00ffcc33; }
-        .logo { font-size: 18px; font-weight: bold; color: #00ffcc; display: flex; align-items: center; gap: 10px; letter-spacing: 1px; }
-        
-        .dashboard-container { display: grid; grid-template-columns: 1fr 400px; flex: 1; gap: 10px; padding: 10px; height: calc(100vh - 55px); }
-        .map-section { position: relative; background: #0d1322; border-radius: 8px; overflow: hidden; border: 1px solid #00ffcc33; }
-        #map { width: 100%; height: 100%; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+        body { background-color: #0b0f19; color: #94a3b8; display: flex; height: 100vh; overflow: hidden; }
 
-        .sidebar { display: flex; flex-direction: column; gap: 10px; overflow-y: auto; }
-        .panel { background: #0d1322; border-radius: 8px; padding: 15px; border: 1px solid #00ffcc33; }
+        /* Sidebar Navigasi */
+        aside { width: 260px; background: #070a12; border-right: 1px solid #1e293b; display: flex; flex-direction: column; padding: 20px 15px; justify-content: space-between; }
+        .brand { font-size: 20px; font-weight: bold; color: #fff; margin-bottom: 30px; display: flex; align-items: center; gap: 8px; }
+        .brand span { color: #3b82f6; }
         
-        /* Tab Navigasi */
-        .tab-menu { display: flex; gap: 5px; margin-bottom: 15px; border-bottom: 1px solid #00ffcc33; padding-bottom: 8px; }
-        .tab-btn { background: transparent; border: 1px solid #00ffcc55; color: #00ffcc; padding: 6px 10px; font-size: 11px; cursor: pointer; border-radius: 4px; }
-        .tab-btn.active { background: #00ffcc; color: #080c14; font-weight: bold; }
+        .menu-group { margin-bottom: 20px; }
+        .menu-title { font-size: 10px; font-weight: 700; color: #475569; letter-spacing: 1px; margin-bottom: 10px; padding-left: 10px; text-transform: uppercase; }
+        .nav-item { display: flex; align-items: center; gap: 12px; padding: 10px 12px; color: #94a3b8; text-decoration: none; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer; transition: 0.2s; margin-bottom: 4px; }
+        .nav-item:hover, .nav-item.active { background: #1e293b; color: #fff; }
+        .nav-item.active i { color: #3b82f6; }
 
-        .input-group { margin-bottom: 10px; }
-        .input-group label { display: block; font-size: 11px; margin-bottom: 5px; color: #8899a6; }
-        .input-group input, .input-group select { width: 100%; padding: 8px; background: #080c14; border: 1px solid #00ffcc55; color: #00ffcc; border-radius: 4px; font-size: 12px; }
+        .user-profile { background: #0f172a; border: 1px solid #1e293b; border-radius: 10px; padding: 10px; display: flex; align-items: center; gap: 10px; }
+        .avatar { width: 36px; height: 36px; background: #3b82f6; color: #fff; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: bold; }
+
+        /* Main Area */
+        main { flex: 1; display: flex; flex-direction: column; overflow-y: auto; background: #0b0f19; }
+        header { padding: 20px 30px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #1e293b; }
         
-        .btn-action { width: 100%; padding: 10px; background: #00ffcc; border: none; color: #080c14; font-weight: bold; cursor: pointer; border-radius: 4px; font-size: 12px; margin-top: 5px; }
-        .btn-action:hover { background: #00cca3; }
+        .view-section { padding: 30px; display: none; }
+        .view-section.active { display: block; }
 
-        .console-log { background: #05080e; border: 1px solid #00ffcc33; padding: 8px; font-size: 10px; height: 80px; overflow-y: auto; color: #00ffcc; margin-top: 10px; border-radius: 4px; }
-        .cctv-box { width: 100%; aspect-ratio: 16/9; background: #000; border-radius: 4px; overflow: hidden; border: 1px solid #00ffcc33; }
-        video { width: 100%; height: 100%; object-fit: cover; }
+        /* Style Catalog Grid */
+        .catalog-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-top: 20px; }
+        .card { background: #0f172a; border: 1px solid #1e293b; border-radius: 12px; padding: 20px; position: relative; transition: 0.2s; }
+        .card:hover { border-color: #3b82f6; }
+        .card-icon { width: 40px; height: 40px; background: rgba(59, 130, 246, 0.1); color: #3b82f6; border-radius: 8px; display: flex; align-items: center; justify-content: center; margin-bottom: 15px; }
+        .card h3 { color: #fff; font-size: 16px; margin-bottom: 8px; }
+        .card p { font-size: 12px; color: #64748b; margin-bottom: 20px; line-height: 1.5; }
+        .btn-link { color: #3b82f6; font-size: 12px; font-weight: 600; text-decoration: none; cursor: pointer; display: flex; align-items: center; gap: 5px; }
+
+        /* Admin Dashboard (Map System) */
+        .map-wrapper { height: 500px; border-radius: 12px; overflow: hidden; border: 1px solid #1e293b; margin-top: 20px; }
+        #adminMap { width: 100%; height: 100%; }
+
+        /* CCTV Player Box */
+        .cctv-wrapper { width: 100%; max-width: 700px; aspect-ratio: 16/9; background: #000; border-radius: 12px; overflow: hidden; margin-top: 20px; border: 1px solid #1e293b; }
+        video { width: 100%; height: 100%; }
+
+        /* Role Switcher Button */
+        .role-badge { background: #1e293b; color: #fff; padding: 6px 12px; border-radius: 20px; font-size: 11px; cursor: pointer; border: 1px solid #334155; }
     </style>
 </head>
 <body>
 
-    <header>
-        <div class="logo"><i class="fa-solid fa-terminal"></i> SENTINEL COMMAND CENTER v2.0</div>
-        <div style="font-size: 12px;">SYSTEM: <span style="color: #00ffcc;">ONLINE</span></div>
-    </header>
+    <!-- Sidebar Left -->
+    <aside>
+        <div>
+            <div class="brand"><i class="fa-solid fa-crosshairs"></i> Lacak<span>.AI</span></div>
+            
+            <div class="menu-group">
+                <div class="menu-title">Menu Utama</div>
+                <div class="nav-item active" onclick="showPage('catalog', this)"><i class="fa-solid fa-grip-vertical"></i> Katalog Tools</div>
+                <div class="nav-item" onclick="showPage('userTracker', this)"><i class="fa-solid fa-location-crosshairs"></i> Lacak Lokasi Saya</div>
+                <div class="nav-item" onclick="showPage('cctvPage', this)"><i class="fa-solid fa-video"></i> Pantau CCTV</div>
+            </div>
 
-    <div class="dashboard-container">
-        <div class="map-section">
-            <div id="map"></div>
-        </div>
-
-        <div class="sidebar">
-            <div class="panel">
-                <div class="tab-menu">
-                    <button class="tab-btn active" onclick="switchTab('phoneTab')">LACAK HP</button>
-                    <button class="tab-btn" onclick="switchTab('nikTab')">LACAK NIK</button>
-                    <button class="tab-btn" onclick="switchTab('cctvTab')">CAM SYSTEM</button>
-                </div>
-
-                <!-- Tab Lacak Nomor -->
-                <div id="phoneTab" class="tab-content">
-                    <div class="input-group">
-                        <label>MASUKKAN NOMOR TELEPON Target</label>
-                        <input type="text" id="phoneInput" placeholder="Contoh: 08123456789">
-                    </div>
-                    <button class="btn-action" onclick="processSearch('Nomor HP')">MULAI TRIANGULASI</button>
-                </div>
-
-                <!-- Tab Lacak NIK -->
-                <div id="nikTab" class="tab-content" style="display:none;">
-                    <div class="input-group">
-                        <label>MASUKKAN NIK (16 DIGIT)</label>
-                        <input type="text" id="nikInput" placeholder="320101XXXXXXXXXX">
-                    </div>
-                    <button class="btn-action" onclick="processSearch('NIK')">PARSING DATA NIK</button>
-                </div>
-
-                <!-- Tab CCTV -->
-                <div id="cctvTab" class="tab-content" style="display:none;">
-                    <div class="input-group">
-                        <label>PILIH KANAL CCTV</label>
-                        <select id="cctvSelect" onchange="changeCCTV(this.value)">
-                            <option value="https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8">CCTV Publik 01 - Sample</option>
-                            <option value="https://bitdash-a.akamaihd.net/content/sintel/hls/playlist.m3u8">CCTV Publik 02 - Stream B</option>
-                        </select>
-                    </div>
-                    <div class="cctv-box">
-                        <video id="cctvPlayer" controls autoplay muted></video>
-                    </div>
-                </div>
-
-                <!-- Console Output -->
-                <div class="console-log" id="consoleLog">
-                    > System initialized...<br>
-                    > Awaiting user operation...
-                </div>
+            <div class="menu-group">
+                <div class="menu-title">Khusus Admin</div>
+                <div class="nav-item" onclick="showAdminPage(this)" style="color: #ef4444;"><i class="fa-solid fa-shield-halved"></i> Admin Center</div>
             </div>
         </div>
-    </div>
+
+        <div class="user-profile">
+            <div class="avatar" id="avatarRole">U</div>
+            <div>
+                <div style="font-size: 13px; font-weight: bold; color: #fff;" id="userName">Pengguna Biasa</div>
+                <div style="font-size: 11px; color: #64748b;" id="userRoleText">Role: User</div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main>
+        <header>
+            <h2 style="color: #fff; font-size: 18px;" id="pageTitle">Katalog Tools</h2>
+            <button class="role-badge" onclick="toggleRole()"><i class="fa-solid fa-user-gear"></i> Ganti Role (Admin/User)</button>
+        </header>
+
+        <!-- 1. Halaman Katalog Tools -->
+        <section id="catalog" class="view-section active">
+            <h1 style="color: #fff; font-size: 24px;">Katalog Intelligence Tools</h1>
+            <p style="font-size: 13px; color: #64748b;">Akses ekosistem investigasi digital dan pemantauan terpadu.</p>
+            
+            <div class="catalog-grid">
+                <div class="card">
+                    <div class="card-icon"><i class="fa-solid fa-location-arrow"></i></div>
+                    <h3>Lacak Lokasi Mandiri</h3>
+                    <p>Aktifkan sinyal koordinat perangkat Anda untuk dikirimkan ke sistem pemantauan.</p>
+                    <a class="btn-link" onclick="showPage('userTracker')">Buka Fitur &rarr;</a>
+                </div>
+                <div class="card">
+                    <div class="card-icon"><i class="fa-solid fa-video"></i></div>
+                    <h3>Pantau CCTV Publik</h3>
+                    <p>Akses siaran langsung lalu lintas jalan raya dan fasilitas umum.</p>
+                    <a class="btn-link" onclick="showPage('cctvPage')">Buka CCTV &rarr;</a>
+                </div>
+                <div class="card">
+                    <div class="card-icon"><i class="fa-solid fa-shield"></i></div>
+                    <h3>Admin Center (Terbatas)</h3>
+                    <p>Panel pusat kontrol admin untuk memantau semua lokasi pengguna secara real-time.</p>
+                    <a class="btn-link" onclick="showAdminPage()">Masuk Dashboard &rarr;</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. Halaman User Track GPS -->
+        <section id="userTracker" class="view-section">
+            <h2 style="color: #fff;">Lacak & Bagikan Lokasi Saya</h2>
+            <p style="margin-bottom: 20px;">Tekan tombol di bawah untuk menyiarkan koordinat GPS Anda ke Admin Center.</p>
+            
+            <button class="role-badge" style="background: #3b82f6; padding: 12px 20px; font-weight: bold;" onclick="shareMyLocation()">
+                <i class="fa-solid fa-satellite-dish"></i> Aktifkan & Kirim GPS Saya
+            </button>
+            
+            <div id="userLog" style="margin-top: 20px; font-family: monospace; font-size: 12px; color: #10b981;"></div>
+        </section>
+
+        <!-- 3. Halaman CCTV -->
+        <section id="cctvPage" class="view-section">
+            <h2 style="color: #fff;">Kamera Surveillance CCTV</h2>
+            <div class="cctv-wrapper">
+                <video id="cctvPlayer" controls autoplay muted></video>
+            </div>
+        </section>
+
+        <!-- 4. Halaman Admin Center (Peta Semua User) -->
+        <section id="adminPage" class="view-section">
+            <h2 style="color: #ef4444;"><i class="fa-solid fa-lock"></i> Command Center - Admin Only</h2>
+            <p>Memantau seluruh pengguna aktif yang menyiarkan koordinat GPS mereka.</p>
+            
+            <div class="map-wrapper">
+                <div id="adminMap"></div>
+            </div>
+        </section>
+    </main>
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script>
-        const map = L.map('map').setView([-6.200000, 106.816666], 11);
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { maxZoom: 19 }).addTo(map);
-        let activeMarker;
+        let currentRole = 'USER'; // Default role
+        let map, adminMarker;
 
-        function log(msg) {
-            const consoleBox = document.getElementById('consoleLog');
-            consoleBox.innerHTML += `<br>> ${msg}`;
-            consoleBox.scrollTop = consoleBox.scrollHeight;
-        }
-
-        function switchTab(tabId) {
-            document.querySelectorAll('.tab-content').forEach(el => el.style.display = 'none');
-            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
-            document.getElementById(tabId).style.display = 'block';
-            event.target.classList.add('active');
-        }
-
-        function processSearch(type) {
-            log(`Initiating ${type} trace protocol...`);
-            setTimeout(() => log("Connecting to BTS signal database..."), 1000);
-            setTimeout(() => {
-                // Generasi koordinat acak sekitar area Jakarta untuk keperluan simulasi tampilan
-                const randomLat = -6.200000 + (Math.random() - 0.5) * 0.1;
-                const randomLng = 106.816666 + (Math.random() - 0.5) * 0.1;
-                
-                if (activeMarker) map.removeLayer(activeMarker);
-                activeMarker = L.marker([randomLat, randomLng]).addTo(map);
-                map.setView([randomLat, randomLng], 14);
-                
-                log(`[SUCCESS] Signal locked at: ${randomLat.toFixed(4)}, ${randomLng.toFixed(4)}`);
-            }, 2500);
-        }
-
-        // HLS Player Setup
-        const video = document.getElementById('cctvPlayer');
-        let hls = new Hls();
-
-        function changeCCTV(url) {
-            if (Hls.isSupported()) {
-                hls.destroy();
-                hls = new Hls();
-                hls.loadSource(url);
-                hls.attachMedia(video);
-            } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
-                video.src = url;
+        // Inisialisasi Peta Admin
+        function initAdminMap() {
+            if (!map) {
+                map = L.map('adminMap').setView([-6.200000, 106.816666], 12);
+                L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { maxZoom: 19 }).addTo(map);
             }
         }
-        changeCCTV(document.getElementById('cctvSelect').value);
+
+        // Navigasi Halaman
+        function showPage(pageId, element) {
+            document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            
+            if (element) {
+                document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+                element.classList.add('active');
+            }
+        }
+
+        // Khusus Akses Admin
+        function showAdminPage(element) {
+            if (currentRole !== 'ADMIN') {
+                alert("AKSES DITOLAK: Anda harus beralih ke Role 'ADMIN' untuk melihat lokasi pengguna lain.");
+                return;
+            }
+            showPage('adminPage', element);
+            setTimeout(() => {
+                initAdminMap();
+                map.invalidateSize();
+            }, 200);
+        }
+
+        // Fitur Ganti Role (Simulasi Admin/User)
+        function toggleRole() {
+            if (currentRole === 'USER') {
+                currentRole = 'ADMIN';
+                document.getElementById('userName').innerText = "Admin System";
+                document.getElementById('userRoleText').innerText = "Role: Super Admin";
+                document.getElementById('avatarRole').innerText = "A";
+                document.getElementById('avatarRole').style.background = "#ef4444";
+                alert("Status berhasil diubah menjadi ADMIN. Anda sekarang memiliki hak akses penuh.");
+            } else {
+                currentRole = 'USER';
+                document.getElementById('userName').innerText = "Pengguna Biasa";
+                document.getElementById('userRoleText').innerText = "Role: User";
+                document.getElementById('avatarRole').innerText = "U";
+                document.getElementById('avatarRole').style.background = "#3b82f6";
+                alert("Status beralih ke USER biasa.");
+                showPage('catalog');
+            }
+        }
+
+        // User Kirim Lokasi ke Admin
+        function shareMyLocation() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition((pos) => {
+                    const lat = pos.coords.latitude;
+                    const lng = pos.coords.longitude;
+                    document.getElementById('userLog').innerText = `[SUCCESS] Lokasi Anda terkirim ke Admin: Lat ${lat.toFixed(5)}, Lng ${lng.toFixed(5)}`;
+                    
+                    // Update ke Peta Admin (Simulasi Data Masuk)
+                    initAdminMap();
+                    if (adminMarker) map.removeLayer(adminMarker);
+                    adminMarker = L.marker([lat, lng]).addTo(map).bindPopup("<b>Target User #1</b><br>Lokasi Aktif").openPopup();
+                    map.setView([lat, lng], 15);
+                });
+            }
+        }
+
+        // Load Stream CCTV
+        const video = document.getElementById('cctvPlayer');
+        const cctvUrl = 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8';
+        if (Hls.isSupported()) {
+            const hls = new Hls();
+            hls.loadSource(cctvUrl);
+            hls.attachMedia(video);
+        }
     </script>
 </body>
 </html>
